@@ -1,0 +1,1443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Casement — Surveillance Intelligence</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&family=JetBrains+Mono:wght@300;400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+
+<style>
+  /* ── TOKENS ─────────────────────────────────────────── */
+  :root {
+    --void:      oklch(10% 0.055 285);
+    --void-mid:  oklch(13% 0.06 285);
+    --void-edge: oklch(17% 0.06 285);
+    --surface:   oklch(15% 0.05 285);
+    --surface-2: oklch(19% 0.055 285);
+    --border:    oklch(28% 0.06 285);
+    --border-2:  oklch(22% 0.055 285);
+
+    --teal:      oklch(62% 0.14 185);
+    --teal-dim:  oklch(42% 0.10 185);
+    --teal-glow: oklch(62% 0.14 185 / 0.18);
+    --coral:     oklch(62% 0.14 35);
+    --coral-dim: oklch(45% 0.10 35);
+
+    --text-hi:   oklch(94% 0.01 285);
+    --text-mid:  oklch(70% 0.02 285);
+    --text-lo:   oklch(48% 0.03 285);
+
+    --f-serif: 'Playfair Display', Georgia, serif;
+    --f-mono:  'JetBrains Mono', monospace;
+    --f-sans:  'Inter', system-ui, sans-serif;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--void);
+    color: var(--text-hi);
+    font-family: var(--f-sans);
+    font-size: 16px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── SCROLLBAR ───────────────────────────────────────── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--void); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* ── NAV ─────────────────────────────────────────────── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 60px;
+    height: 72px;
+    background: linear-gradient(to bottom, oklch(10% 0.055 285 / 0.95), transparent);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid oklch(100% 0 0 / 0.04);
+  }
+
+  .nav-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    text-decoration: none;
+  }
+
+  .nav-logo-mark {
+    width: 32px; height: 32px;
+    position: relative;
+    flex-shrink: 0;
+  }
+
+  .nav-logo-mark svg { width: 100%; height: 100%; }
+
+  .nav-logo-wordmark {
+    font-family: var(--f-serif);
+    font-size: 20px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    color: var(--text-hi);
+    text-transform: uppercase;
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    list-style: none;
+  }
+
+  .nav-links a {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-lo);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .nav-links a:hover { color: var(--teal); }
+
+  .nav-cta {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--teal);
+    border: 1px solid var(--teal-dim);
+    padding: 8px 20px;
+    text-decoration: none;
+    transition: background 0.2s, color 0.2s;
+    cursor: pointer;
+    background: transparent;
+  }
+
+  .nav-cta:hover {
+    background: var(--teal-glow);
+    color: var(--text-hi);
+  }
+
+  /* ── HERO ─────────────────────────────────────────────── */
+  .hero {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    min-height: 700px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+  }
+
+  .hero-video-wrap {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+  }
+
+  .hero-video-wrap video {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+
+  /* Gradient overlays to deepen left void and bottom blend */
+  .hero-video-wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(to right, oklch(10% 0.055 285 / 0.88) 0%, oklch(10% 0.055 285 / 0.55) 42%, oklch(10% 0.055 285 / 0.1) 70%, transparent 100%),
+      linear-gradient(to top, oklch(10% 0.055 285 / 1) 0%, transparent 30%),
+      linear-gradient(to bottom, oklch(10% 0.055 285 / 0.6) 0%, transparent 18%);
+  }
+
+  .hero-content {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    flex: 1;
+    padding: 72px 60px 0;
+    max-width: 600px;
+  }
+
+  .hero-eyebrow {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .hero-eyebrow::before {
+    content: '';
+    display: block;
+    width: 24px;
+    height: 1px;
+    background: var(--teal);
+  }
+
+  .hero-headline {
+    font-family: var(--f-serif);
+    font-size: clamp(40px, 5.5vw, 72px);
+    font-weight: 500;
+    line-height: 1.1;
+    letter-spacing: -0.01em;
+    color: var(--text-hi);
+    margin-bottom: 24px;
+    text-wrap: pretty;
+  }
+
+  .hero-headline em {
+    font-style: italic;
+    color: var(--teal);
+  }
+
+  .hero-sub {
+    font-family: var(--f-sans);
+    font-size: 16px;
+    font-weight: 300;
+    line-height: 1.75;
+    color: var(--text-mid);
+    max-width: 440px;
+    margin-bottom: 40px;
+    text-wrap: pretty;
+  }
+
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+  }
+
+  .btn-primary {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--void);
+    background: var(--teal);
+    border: 1px solid var(--teal);
+    padding: 14px 32px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: opacity 0.2s, transform 0.2s;
+    display: inline-block;
+  }
+
+  .btn-primary:hover { opacity: 0.85; transform: translateY(-1px); }
+
+  .btn-ghost {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-hi);
+    background: transparent;
+    border: 1px solid oklch(94% 0.01 285 / 0.25);
+    padding: 14px 32px;
+    cursor: pointer;
+    text-decoration: none;
+    transition: border-color 0.2s, color 0.2s, background 0.2s;
+    display: inline-block;
+  }
+
+  .btn-ghost:hover { border-color: var(--text-hi); background: oklch(94% 0.01 285 / 0.06); }
+
+  /* ── HERO CARDS STRIP ────────────────────────────────── */
+  .hero-cards {
+    position: relative;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+    border-top: 1px solid oklch(100% 0 0 / 0.08);
+  }
+
+  .hero-card {
+    padding: 28px 36px 32px;
+    border-right: 1px solid oklch(100% 0 0 / 0.08);
+    background: oklch(10% 0.055 285 / 0.72);
+    backdrop-filter: blur(16px);
+    cursor: pointer;
+    transition: background 0.25s;
+    position: relative;
+    overflow: hidden;
+    text-decoration: none;
+    color: inherit;
+    display: block;
+  }
+
+  .hero-card:last-child { border-right: none; }
+
+  .hero-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    opacity: 0;
+    transition: opacity 0.25s;
+  }
+
+  .hero-card:nth-child(1)::before { background: var(--teal); }
+  .hero-card:nth-child(2)::before { background: var(--coral); }
+  .hero-card:nth-child(3)::before { background: oklch(62% 0.14 275); }
+
+  .hero-card:hover { background: oklch(16% 0.07 285 / 0.85); }
+  .hero-card:hover::before { opacity: 1; }
+
+  .card-index {
+    font-family: var(--f-mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--text-lo);
+    margin-bottom: 12px;
+  }
+
+  .card-title {
+    font-family: var(--f-serif);
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--text-hi);
+    margin-bottom: 8px;
+    letter-spacing: 0.01em;
+  }
+
+  .card-desc {
+    font-family: var(--f-sans);
+    font-size: 13px;
+    font-weight: 300;
+    color: var(--text-mid);
+    line-height: 1.65;
+  }
+
+  .card-arrow {
+    position: absolute;
+    bottom: 28px; right: 28px;
+    font-family: var(--f-mono);
+    font-size: 16px;
+    color: var(--text-lo);
+    transition: color 0.2s, transform 0.2s;
+  }
+
+  .hero-card:hover .card-arrow { color: var(--teal); transform: translate(3px, -3px); }
+
+  /* ── SECTION COMMON ──────────────────────────────────── */
+  section { padding: 120px 60px; }
+
+  .section-label {
+    font-family: var(--f-mono);
+    font-size: 10px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-label::before {
+    content: '';
+    display: inline-block;
+    width: 20px;
+    height: 1px;
+    background: var(--teal);
+  }
+
+  .section-title {
+    font-family: var(--f-serif);
+    font-size: clamp(28px, 3.5vw, 48px);
+    font-weight: 500;
+    line-height: 1.15;
+    color: var(--text-hi);
+    margin-bottom: 20px;
+    text-wrap: pretty;
+  }
+
+  .section-body {
+    font-family: var(--f-sans);
+    font-size: 16px;
+    font-weight: 300;
+    line-height: 1.75;
+    color: var(--text-mid);
+    max-width: 520px;
+    text-wrap: pretty;
+  }
+
+  /* ── SERVICES SECTION ────────────────────────────────── */
+  #services {
+    background: var(--void);
+    padding: 140px 60px;
+  }
+
+  .services-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: end;
+    margin-bottom: 80px;
+  }
+
+  .services-intro { font-size: 13px; font-weight: 300; color: var(--text-mid); line-height: 1.8; }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border-2);
+    border: 1px solid var(--border-2);
+  }
+
+  .service-card {
+    background: var(--surface);
+    padding: 48px 40px 44px;
+    position: relative;
+    overflow: hidden;
+    transition: background 0.3s;
+  }
+
+  .service-card:hover { background: var(--surface-2); }
+
+  .service-accent {
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+  }
+
+  .service-card:nth-child(1) .service-accent { background: linear-gradient(to right, var(--teal), transparent); }
+  .service-card:nth-child(2) .service-accent { background: linear-gradient(to right, var(--coral), transparent); }
+  .service-card:nth-child(3) .service-accent { background: linear-gradient(to right, oklch(62% 0.14 275), transparent); }
+
+  .service-icon {
+    width: 44px; height: 44px;
+    margin-bottom: 28px;
+    opacity: 0.7;
+  }
+
+  .service-number {
+    font-family: var(--f-mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    color: var(--text-lo);
+    margin-bottom: 16px;
+  }
+
+  .service-name {
+    font-family: var(--f-serif);
+    font-size: 28px;
+    font-weight: 500;
+    color: var(--text-hi);
+    margin-bottom: 6px;
+    letter-spacing: 0.01em;
+  }
+
+  .service-tagline {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .service-card:nth-child(1) .service-tagline { color: var(--teal-dim); }
+  .service-card:nth-child(2) .service-tagline { color: var(--coral-dim); }
+  .service-card:nth-child(3) .service-tagline { color: oklch(42% 0.10 275); }
+
+  .service-desc {
+    font-family: var(--f-sans);
+    font-size: 14px;
+    font-weight: 300;
+    line-height: 1.8;
+    color: var(--text-mid);
+    margin-bottom: 32px;
+  }
+
+  .service-features {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-bottom: 36px;
+  }
+
+  .service-features li {
+    font-family: var(--f-mono);
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    color: var(--text-lo);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .service-features li::before {
+    content: '';
+    width: 4px; height: 4px;
+    border-radius: 50%;
+    background: var(--border);
+    flex-shrink: 0;
+  }
+
+  .service-card:nth-child(1) .service-features li::before { background: var(--teal-dim); }
+  .service-card:nth-child(2) .service-features li::before { background: var(--coral-dim); }
+  .service-card:nth-child(3) .service-features li::before { background: oklch(42% 0.10 275); }
+
+  .service-link {
+    font-family: var(--f-mono);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: gap 0.2s;
+  }
+
+  .service-card:nth-child(1) .service-link { color: var(--teal); }
+  .service-card:nth-child(2) .service-link { color: var(--coral); }
+  .service-card:nth-child(3) .service-link { color: oklch(62% 0.14 275); }
+  .service-link:hover { gap: 14px; }
+
+  /* ── STATS STRIP ─────────────────────────────────────── */
+  .stats-strip {
+    background: var(--void-mid);
+    border-top: 1px solid var(--border-2);
+    border-bottom: 1px solid var(--border-2);
+    padding: 0 60px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+  }
+
+  .stat-item {
+    padding: 52px 40px;
+    border-right: 1px solid var(--border-2);
+    position: relative;
+  }
+
+  .stat-item:last-child { border-right: none; }
+
+  .stat-value {
+    font-family: var(--f-serif);
+    font-size: 52px;
+    font-weight: 400;
+    line-height: 1;
+    color: var(--text-hi);
+    margin-bottom: 6px;
+    letter-spacing: -0.02em;
+  }
+
+  .stat-value span {
+    font-size: 28px;
+    color: var(--teal);
+    margin-left: 2px;
+  }
+
+  .stat-label {
+    font-family: var(--f-mono);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--text-lo);
+    margin-bottom: 4px;
+  }
+
+  .stat-sub {
+    font-family: var(--f-sans);
+    font-size: 12px;
+    font-weight: 300;
+    color: var(--text-lo);
+  }
+
+  /* ── INTELLIGENCE FEED ───────────────────────────────── */
+  #intelligence {
+    background: var(--void);
+    padding: 140px 60px;
+  }
+
+  .intel-layout {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 100px;
+    align-items: start;
+    margin-top: 60px;
+  }
+
+  .intel-terminal {
+    background: var(--surface);
+    border: 1px solid var(--border-2);
+    overflow: hidden;
+  }
+
+  .terminal-bar {
+    background: var(--surface-2);
+    border-bottom: 1px solid var(--border-2);
+    padding: 10px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .terminal-dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .terminal-dots span {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--border);
+  }
+
+  .terminal-title {
+    font-family: var(--f-mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    color: var(--text-lo);
+    flex: 1;
+    text-align: center;
+    text-transform: uppercase;
+  }
+
+  .terminal-body {
+    padding: 24px;
+    font-family: var(--f-mono);
+    font-size: 12px;
+    line-height: 2;
+    color: var(--text-lo);
+    min-height: 320px;
+    position: relative;
+  }
+
+  .terminal-line { display: flex; gap: 12px; }
+  .terminal-time { color: oklch(38% 0.06 285); flex-shrink: 0; }
+  .terminal-event { color: var(--text-mid); }
+  .terminal-event .hi { color: var(--teal); }
+  .terminal-event .warn { color: var(--coral); }
+  .terminal-event .id { color: oklch(62% 0.14 275); }
+
+  .terminal-cursor {
+    display: inline-block;
+    width: 8px; height: 14px;
+    background: var(--teal);
+    vertical-align: middle;
+    animation: blink 1.1s step-end infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+  }
+
+  .intel-right {
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .intel-item {
+    padding: 28px 0;
+    border-bottom: 1px solid var(--border-2);
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    gap: 20px;
+    align-items: start;
+    cursor: default;
+    transition: padding-left 0.2s;
+  }
+
+  .intel-item:hover { padding-left: 8px; }
+  .intel-item:first-child { border-top: 1px solid var(--border-2); }
+
+  .intel-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    margin-top: 6px;
+    flex-shrink: 0;
+  }
+
+  .intel-dot.teal { background: var(--teal); box-shadow: 0 0 6px var(--teal); }
+  .intel-dot.coral { background: var(--coral); box-shadow: 0 0 6px var(--coral); }
+  .intel-dot.purple { background: oklch(62% 0.14 275); box-shadow: 0 0 6px oklch(62% 0.14 275); }
+
+  .intel-text-title {
+    font-family: var(--f-sans);
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--text-hi);
+    margin-bottom: 4px;
+  }
+
+  .intel-text-desc {
+    font-family: var(--f-sans);
+    font-size: 13px;
+    font-weight: 300;
+    color: var(--text-lo);
+    line-height: 1.6;
+  }
+
+  .intel-badge {
+    font-family: var(--f-mono);
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    border-radius: 2px;
+    white-space: nowrap;
+  }
+
+  .intel-badge.active { background: oklch(62% 0.14 185 / 0.12); color: var(--teal); border: 1px solid oklch(62% 0.14 185 / 0.25); }
+  .intel-badge.alert  { background: oklch(62% 0.14 35 / 0.12); color: var(--coral); border: 1px solid oklch(62% 0.14 35 / 0.25); }
+  .intel-badge.vault  { background: oklch(62% 0.14 275 / 0.12); color: oklch(62% 0.14 275); border: 1px solid oklch(62% 0.14 275 / 0.25); }
+
+  /* ── CTA SECTION ─────────────────────────────────────── */
+  #cta {
+    background: var(--void-mid);
+    padding: 140px 60px;
+    border-top: 1px solid var(--border-2);
+    position: relative;
+    overflow: hidden;
+  }
+
+  #cta::before {
+    content: '';
+    position: absolute;
+    top: -200px; right: -100px;
+    width: 600px; height: 600px;
+    border-radius: 50%;
+    background: radial-gradient(circle, oklch(55% 0.14 185 / 0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .cta-inner {
+    max-width: 640px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .cta-quote {
+    font-family: var(--f-serif);
+    font-size: clamp(18px, 2.5vw, 26px);
+    font-style: italic;
+    font-weight: 400;
+    color: var(--text-mid);
+    line-height: 1.65;
+    margin-bottom: 48px;
+    padding-left: 24px;
+    border-left: 2px solid var(--teal-dim);
+    text-wrap: pretty;
+  }
+
+  .cta-title {
+    font-family: var(--f-serif);
+    font-size: clamp(32px, 4vw, 52px);
+    font-weight: 500;
+    line-height: 1.15;
+    color: var(--text-hi);
+    margin-bottom: 20px;
+    text-wrap: pretty;
+  }
+
+  .cta-sub {
+    font-size: 15px;
+    font-weight: 300;
+    color: var(--text-mid);
+    line-height: 1.75;
+    margin-bottom: 44px;
+    max-width: 440px;
+  }
+
+  .cta-form {
+    display: flex;
+    gap: 0;
+    max-width: 440px;
+    border: 1px solid var(--border);
+  }
+
+  .cta-input {
+    flex: 1;
+    background: var(--surface);
+    border: none;
+    outline: none;
+    padding: 16px 20px;
+    font-family: var(--f-mono);
+    font-size: 12px;
+    color: var(--text-hi);
+    letter-spacing: 0.06em;
+  }
+
+  .cta-input::placeholder { color: var(--text-lo); }
+
+  .cta-btn {
+    background: var(--teal);
+    border: none;
+    padding: 16px 28px;
+    font-family: var(--f-mono);
+    font-size: 10px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--void);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.2s;
+  }
+
+  .cta-btn:hover { opacity: 0.85; }
+
+  .cta-note {
+    margin-top: 14px;
+    font-family: var(--f-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--text-lo);
+  }
+
+  /* ── FOOTER ──────────────────────────────────────────── */
+  footer {
+    background: oklch(8% 0.045 285);
+    border-top: 1px solid var(--border-2);
+    padding: 60px 60px 40px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr 1fr;
+    gap: 60px;
+    align-items: start;
+  }
+
+  .footer-brand { grid-column: 1; }
+
+  .footer-logo {
+    font-family: var(--f-serif);
+    font-size: 18px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-hi);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .footer-tagline {
+    font-family: var(--f-mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-lo);
+    line-height: 1.8;
+  }
+
+  .footer-col-title {
+    font-family: var(--f-mono);
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--text-lo);
+    margin-bottom: 20px;
+  }
+
+  .footer-links {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .footer-links a {
+    font-family: var(--f-sans);
+    font-size: 13px;
+    font-weight: 300;
+    color: var(--text-lo);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: var(--teal); }
+
+  .footer-bottom {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--border-2);
+    padding-top: 32px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .footer-copy {
+    font-family: var(--f-mono);
+    font-size: 10px;
+    letter-spacing: 0.1em;
+    color: var(--text-lo);
+  }
+
+  .footer-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--f-mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--teal);
+  }
+
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--teal);
+    animation: pulse 2s ease infinite;
+  }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; box-shadow: 0 0 0 0 var(--teal-glow); }
+    50% { opacity: 0.7; box-shadow: 0 0 0 6px transparent; }
+  }
+
+  /* ── TWEAKS PANEL ────────────────────────────────────── */
+  #tweaks-panel {
+    position: fixed;
+    bottom: 28px; right: 28px;
+    z-index: 999;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 20px 24px 22px;
+    width: 220px;
+    display: none;
+    flex-direction: column;
+    gap: 16px;
+    backdrop-filter: blur(12px);
+    box-shadow: 0 8px 40px oklch(0% 0 0 / 0.5);
+  }
+
+  #tweaks-panel.visible { display: flex; }
+
+  .tweak-title {
+    font-family: var(--f-mono);
+    font-size: 9px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--text-lo);
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--border-2);
+  }
+
+  .tweak-row {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .tweak-label {
+    font-family: var(--f-mono);
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-lo);
+  }
+
+  .tweak-select, .tweak-range {
+    width: 100%;
+    background: var(--void);
+    border: 1px solid var(--border-2);
+    color: var(--text-mid);
+    font-family: var(--f-mono);
+    font-size: 11px;
+    padding: 6px 10px;
+    cursor: pointer;
+    outline: none;
+    appearance: none;
+  }
+
+  .tweak-range { padding: 4px 0; border: none; accent-color: var(--teal); }
+
+  .tweak-toggle-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .tweak-toggle {
+    width: 32px; height: 18px;
+    background: var(--border);
+    border-radius: 9px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .tweak-toggle.on { background: var(--teal); }
+
+  .tweak-toggle::after {
+    content: '';
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 12px; height: 12px;
+    border-radius: 50%;
+    background: var(--text-hi);
+    transition: transform 0.2s;
+  }
+
+  .tweak-toggle.on::after { transform: translateX(14px); }
+
+  .tweak-close {
+    font-family: var(--f-mono);
+    font-size: 9px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--text-lo);
+    cursor: pointer;
+    text-align: right;
+    padding-top: 8px;
+    border-top: 1px solid var(--border-2);
+    transition: color 0.2s;
+  }
+
+  .tweak-close:hover { color: var(--text-mid); }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="nav-logo">
+    <div class="nav-logo-mark">
+      <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <circle cx="16" cy="16" r="13" stroke="oklch(62% 0.14 185)" stroke-width="1.5" opacity="0.6"/>
+        <circle cx="16" cy="16" r="7" stroke="oklch(62% 0.14 185)" stroke-width="1.5"/>
+        <circle cx="16" cy="16" r="2.5" fill="oklch(62% 0.14 185)"/>
+        <line x1="16" y1="3" x2="16" y2="8" stroke="oklch(62% 0.14 185)" stroke-width="1.5" opacity="0.4"/>
+        <line x1="16" y1="24" x2="16" y2="29" stroke="oklch(62% 0.14 185)" stroke-width="1.5" opacity="0.4"/>
+        <line x1="3" y1="16" x2="8" y2="16" stroke="oklch(62% 0.14 185)" stroke-width="1.5" opacity="0.4"/>
+        <line x1="24" y1="16" x2="29" y2="16" stroke="oklch(62% 0.14 185)" stroke-width="1.5" opacity="0.4"/>
+      </svg>
+    </div>
+    <span class="nav-logo-wordmark">Casement</span>
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="#services">Services</a></li>
+    <li><a href="#intelligence">Platform</a></li>
+    <li><a href="#cta">Enterprise</a></li>
+    <li><a href="#">Documentation</a></li>
+  </ul>
+
+  <a href="#cta" class="nav-cta">Request Briefing</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-video-wrap">
+    <video autoplay muted loop playsinline>
+      <source src="uploads/Untitled design.mp4" type="video/mp4">
+    </video>
+  </div>
+
+  <div class="hero-content">
+    <div class="hero-eyebrow">Enterprise Surveillance Intelligence</div>
+    <h1 class="hero-headline">
+      Nothing happens<br>without a <em>witness.</em>
+    </h1>
+    <p class="hero-sub" style="font-family: Times; font-size: 1px">
+      Casement gives security operations teams the patience of a detective and the precision of a machine — continuous watch, threaded investigation, sealed evidence.
+    </p>
+    <div class="hero-actions">
+      <a href="#cta" class="btn-primary">Request Briefing</a>
+      <a href="#services" class="btn-ghost">View Platform</a>
+    </div>
+  </div>
+
+  <div class="hero-cards">
+    <a href="#services" class="hero-card" data-screen-label="Hero — The Watch">
+      <div class="card-index">01 / DETECTION</div>
+      <div class="card-title">The Watch</div>
+      <div class="card-desc">Persistent, AI-augmented monitoring across every endpoint, network layer, and identity surface.</div>
+      <div class="card-arrow">↗</div>
+    </a>
+    <a href="#services" class="hero-card" data-screen-label="Hero — The Thread">
+      <div class="card-index">02 / INVESTIGATION</div>
+      <div class="card-title">The Thread</div>
+      <div class="card-desc">Pull one anomaly. Follow the entire case. Automated correlation that traces threats to their origin.</div>
+      <div class="card-arrow">↗</div>
+    </a>
+    <a href="#services" class="hero-card" data-screen-label="Hero — The Vault">
+      <div class="card-index">03 / ARCHIVAL</div>
+      <div class="card-title">The Vault</div>
+      <div class="card-desc">Immutable, court-admissible evidence chains. Every event signed, timestamped, and sealed.</div>
+      <div class="card-arrow">↗</div>
+    </a>
+  </div>
+</section>
+
+<!-- SERVICES -->
+<section id="services" data-screen-label="Services">
+  <div class="services-header">
+    <div>
+      <div class="section-label">Intelligence Services</div>
+      <h2 class="section-title">Three disciplines.<br>One unified operation.</h2>
+    </div>
+    <p class="services-intro">
+      Modern threats don't announce themselves. They infiltrate slowly, exploit quietly, and disappear before most platforms notice. Casement was built to close that gap — not with noise, but with precision. Each service is a chapter in the same case file.
+    </p>
+  </div>
+
+  <div class="services-grid">
+    <!-- The Watch -->
+    <div class="service-card">
+      <div class="service-accent"></div>
+      <div class="service-number">01</div>
+      <div class="service-name">The Watch</div>
+      <div class="service-tagline">Continuous Surveillance</div>
+      <p class="service-desc">
+        A tireless observer across your entire threat surface. AI models trained on enterprise behavioral baselines detect what rules miss — the slow, the subtle, the deliberate.
+      </p>
+      <ul class="service-features">
+        <li>Behavioral baseline modeling</li>
+        <li>Real-time anomaly scoring</li>
+        <li>Endpoint, identity &amp; network layers</li>
+        <li>Sub-second alert latency</li>
+        <li>Zero-trust policy enforcement</li>
+      </ul>
+      <a href="#" class="service-link">Open case file →</a>
+    </div>
+
+    <!-- The Thread -->
+    <div class="service-card">
+      <div class="service-accent"></div>
+      <div class="service-number">02</div>
+      <div class="service-name">The Thread</div>
+      <div class="service-tagline">Automated Investigation</div>
+      <p class="service-desc">
+        Every alert has a backstory. The Thread automatically correlates signals across time, users, and systems — delivering a complete case narrative before your analyst asks a single question.
+      </p>
+      <ul class="service-features">
+        <li>Cross-system event correlation</li>
+        <li>Automated root-cause tracing</li>
+        <li>LLM-generated case summaries</li>
+        <li>MITRE ATT&amp;CK mapping</li>
+        <li>Analyst co-pilot interface</li>
+      </ul>
+      <a href="#" class="service-link">Open case file →</a>
+    </div>
+
+    <!-- The Vault -->
+    <div class="service-card">
+      <div class="service-accent"></div>
+      <div class="service-number">03</div>
+      <div class="service-name">The Vault</div>
+      <div class="service-tagline">Immutable Evidence</div>
+      <p class="service-desc">
+        Evidence is only valuable when it's unimpeachable. The Vault seals every event in a cryptographically signed, tamper-evident chain — ready for internal review, legal proceedings, or regulatory audit.
+      </p>
+      <ul class="service-features">
+        <li>Cryptographic event signing</li>
+        <li>10-year immutable retention</li>
+        <li>SOC 2 Type II &amp; ISO 27001</li>
+        <li>Chain-of-custody reporting</li>
+        <li>On-premise &amp; air-gap options</li>
+      </ul>
+      <a href="#" class="service-link">Open case file →</a>
+    </div>
+  </div>
+</section>
+
+<!-- STATS STRIP -->
+<div class="stats-strip" data-screen-label="Stats">
+  <div class="stat-item">
+    <div class="stat-value">99.98<span>%</span></div>
+    <div class="stat-label">Detection Recall</div>
+    <div class="stat-sub">Across known threat categories</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-value">0.4<span>s</span></div>
+    <div class="stat-label">Alert Latency</div>
+    <div class="stat-sub">P99 across global deployments</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-value">14<span>B</span></div>
+    <div class="stat-label">Events / Day</div>
+    <div class="stat-sub">Processed across enterprise fleet</div>
+  </div>
+  <div class="stat-item">
+    <div class="stat-value">10<span>yr</span></div>
+    <div class="stat-label">Evidence Retention</div>
+    <div class="stat-sub">Immutable, signed &amp; auditable</div>
+  </div>
+</div>
+
+<!-- INTELLIGENCE PLATFORM -->
+<section id="intelligence" data-screen-label="Platform">
+  <div class="section-label">Live Platform</div>
+  <h2 class="section-title">Intelligence, rendered<br>in real time.</h2>
+
+  <div class="intel-layout">
+    <div class="intel-terminal">
+      <div class="terminal-bar">
+        <div class="terminal-dots">
+          <span></span><span></span><span></span>
+        </div>
+        <div class="terminal-title">casement — threat.feed.live</div>
+      </div>
+      <div class="terminal-body">
+        <div class="terminal-line"><span class="terminal-time">09:14:02Z</span><span class="terminal-event"><span class="hi">WATCH</span> baseline deviation detected — uid:<span class="id">srv-042</span></span></div>
+        <div class="terminal-line"><span class="terminal-time">09:14:03Z</span><span class="terminal-event">anomaly score <span class="warn">0.91</span> → escalating to The Thread</span></div>
+        <div class="terminal-line"><span class="terminal-time">09:14:04Z</span><span class="terminal-event"><span class="hi">THREAD</span> correlation initiated — case:<span class="id">C-2024-1189</span></span></div>
+        <div class="terminal-line"><span class="terminal-time">09:14:07Z</span><span class="terminal-event">lateral movement pattern matched — 3 hosts</span></div>
+        <div class="terminal-line"><span class="terminal-time">09:14:09Z</span><span class="terminal-event">MITRE: <span class="warn">T1021.002</span> — Remote Services/SMB</span></div>
+        <div class="terminal-line"><span class="terminal-time">09:14:11Z</span><span class="terminal-event"><span class="id">VAULT</span> sealing event chain — sig:ok</span></div>
+        <div class="terminal-line"><span class="terminal-time">09:14:12Z</span><span class="terminal-event">case narrative generated — analyst notified</span></div>
+        <div class="terminal-line"><span class="terminal-time">09:14:13Z</span><span class="terminal-event"><span class="hi">STATUS</span> containment recommended — awaiting auth <span class="terminal-cursor"></span></span></div>
+      </div>
+    </div>
+
+    <div class="intel-right">
+      <div class="intel-item">
+        <div class="intel-dot teal"></div>
+        <div>
+          <div class="intel-text-title">Behavioral Correlation Engine</div>
+          <div class="intel-text-desc">Cross-references 400+ signals simultaneously. Understands user, device, and network context as a unified entity — not isolated data points.</div>
+        </div>
+        <span class="intel-badge active">Active</span>
+      </div>
+      <div class="intel-item">
+        <div class="intel-dot coral"></div>
+        <div>
+          <div class="intel-text-title">Automated Case Builder</div>
+          <div class="intel-text-desc">Transforms fragmented alerts into structured cases. LLM-generated summaries mean analysts brief stakeholders in minutes, not hours.</div>
+        </div>
+        <span class="intel-badge alert">Priority</span>
+      </div>
+      <div class="intel-item">
+        <div class="intel-dot purple"></div>
+        <div>
+          <div class="intel-text-title">Sealed Evidence Chain</div>
+          <div class="intel-text-desc">Every event cryptographically signed at ingestion. No after-the-fact tampering. Chain-of-custody maintained automatically for compliance and legal use.</div>
+        </div>
+        <span class="intel-badge vault">Sealed</span>
+      </div>
+      <div class="intel-item">
+        <div class="intel-dot teal"></div>
+        <div>
+          <div class="intel-text-title">Zero-Trust Policy Engine</div>
+          <div class="intel-text-desc">Continuous authorization decisions based on live risk scores — not static rules. Access adapts to threat context in real time.</div>
+        </div>
+        <span class="intel-badge active">Active</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section id="cta" data-screen-label="CTA">
+  <div class="cta-inner">
+    <blockquote class="cta-quote">
+      "The best surveillance is the kind the threat never sees coming — patient, methodical, and already several moves ahead."
+    </blockquote>
+    <div class="section-label">Enterprise Briefing</div>
+    <h2 class="cta-title">Ready to open<br>the case file?</h2>
+    <p class="cta-sub">
+      Our intelligence team briefs qualified enterprise security leaders on threat landscape, deployment architecture, and ROI modeling. No sales call. A real briefing.
+    </p>
+    <div class="cta-form">
+      <input class="cta-input" type="email" placeholder="work@enterprise.com" />
+      <button class="cta-btn" onclick="handleCta(this)">Request Access</button>
+    </div>
+    <div class="cta-note">Clearance-level review takes 1–2 business days. No spam.</div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">
+    <div class="footer-logo">
+      <svg width="18" height="18" viewBox="0 0 32 32" fill="none">
+        <circle cx="16" cy="16" r="13" stroke="oklch(62% 0.14 185)" stroke-width="1.5" opacity="0.5"/>
+        <circle cx="16" cy="16" r="7" stroke="oklch(62% 0.14 185)" stroke-width="1.5"/>
+        <circle cx="16" cy="16" r="2.5" fill="oklch(62% 0.14 185)"/>
+      </svg>
+      Casement
+    </div>
+    <div class="footer-tagline">
+      Surveillance Intelligence<br>
+      for Enterprise Security<br><br>
+      EST. 2024 · CLEARANCE REQUIRED
+    </div>
+  </div>
+
+  <div>
+    <div class="footer-col-title">Platform</div>
+    <ul class="footer-links">
+      <li><a href="#">The Watch</a></li>
+      <li><a href="#">The Thread</a></li>
+      <li><a href="#">The Vault</a></li>
+      <li><a href="#">Integrations</a></li>
+    </ul>
+  </div>
+
+  <div>
+    <div class="footer-col-title">Company</div>
+    <ul class="footer-links">
+      <li><a href="#">About</a></li>
+      <li><a href="#">Security</a></li>
+      <li><a href="#">Compliance</a></li>
+      <li><a href="#">Contact</a></li>
+    </ul>
+  </div>
+
+  <div>
+    <div class="footer-col-title">Resources</div>
+    <ul class="footer-links">
+      <li><a href="#">Documentation</a></li>
+      <li><a href="#">Case Studies</a></li>
+      <li><a href="#">Threat Reports</a></li>
+      <li><a href="#">Status</a></li>
+    </ul>
+  </div>
+
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2024 Casement Intelligence Inc. All rights reserved. · Privacy · Terms</div>
+    <div class="footer-status">
+      <div class="status-dot"></div>
+      All systems operational
+    </div>
+  </div>
+</footer>
+
+<!-- TWEAKS PANEL -->
+<div id="tweaks-panel">
+  <div class="tweak-title">Tweaks</div>
+  <div class="tweak-row">
+    <div class="tweak-label">Accent Color</div>
+    <select class="tweak-select" onchange="applyAccent(this.value)">
+      <option value="teal" selected>Teal (Default)</option>
+      <option value="coral">Burnt Coral</option>
+      <option value="purple">Deep Purple</option>
+      <option value="gold">Archive Gold</option>
+    </select>
+  </div>
+  <div class="tweak-row">
+    <div class="tweak-label">Surface Opacity</div>
+    <input type="range" class="tweak-range" min="40" max="100" value="72" oninput="applyOpacity(this.value)">
+  </div>
+  <div class="tweak-row tweak-toggle-row">
+    <div class="tweak-label">Hero Video</div>
+    <div class="tweak-toggle on" id="video-toggle" onclick="toggleVideo(this)"></div>
+  </div>
+  <div class="tweak-row tweak-toggle-row">
+    <div class="tweak-label">Scanline Overlay</div>
+    <div class="tweak-toggle" id="scan-toggle" onclick="toggleScanlines(this)"></div>
+  </div>
+  <div class="tweak-close" onclick="closeTweaks()">Close ✕</div>
+</div>
+
+<div id="scanline-overlay" style="
+  display:none;
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  z-index:50;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    oklch(0% 0 0 / 0.04) 2px,
+    oklch(0% 0 0 / 0.04) 4px
+  );
+"></div>
+
+<script>
+  // Tweaks protocol
+  window.addEventListener('message', (e) => {
+    if (e.data?.type === '__activate_edit_mode') {
+      document.getElementById('tweaks-panel').classList.add('visible');
+    }
+    if (e.data?.type === '__deactivate_edit_mode') {
+      document.getElementById('tweaks-panel').classList.remove('visible');
+    }
+  });
+  window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+
+  function closeTweaks() {
+    document.getElementById('tweaks-panel').classList.remove('visible');
+    window.parent.postMessage({ type: '__edit_mode_dismissed' }, '*');
+  }
+
+  const accentMap = {
+    teal:   { teal: 'oklch(62% 0.14 185)', tealDim: 'oklch(42% 0.10 185)', tealGlow: 'oklch(62% 0.14 185 / 0.18)' },
+    coral:  { teal: 'oklch(62% 0.14 35)',  tealDim: 'oklch(42% 0.10 35)',  tealGlow: 'oklch(62% 0.14 35 / 0.18)' },
+    purple: { teal: 'oklch(62% 0.14 275)', tealDim: 'oklch(42% 0.10 275)', tealGlow: 'oklch(62% 0.14 275 / 0.18)' },
+    gold:   { teal: 'oklch(72% 0.14 80)',  tealDim: 'oklch(52% 0.10 80)',  tealGlow: 'oklch(72% 0.14 80 / 0.18)' },
+  };
+
+  function applyAccent(val) {
+    const a = accentMap[val];
+    document.documentElement.style.setProperty('--teal', a.teal);
+    document.documentElement.style.setProperty('--teal-dim', a.tealDim);
+    document.documentElement.style.setProperty('--teal-glow', a.tealGlow);
+    window.parent.postMessage({ type: '__edit_mode_set_keys', edits: { accent: val } }, '*');
+  }
+
+  function applyOpacity(val) {
+    document.querySelectorAll('.hero-card').forEach(c => {
+      c.style.background = `oklch(10% 0.055 285 / ${val / 100})`;
+    });
+  }
+
+  function toggleVideo(el) {
+    el.classList.toggle('on');
+    const v = document.querySelector('.hero-video-wrap video');
+    if (el.classList.contains('on')) { v.play(); v.style.opacity = '1'; }
+    else { v.pause(); v.style.opacity = '0'; }
+  }
+
+  function toggleScanlines(el) {
+    el.classList.toggle('on');
+    document.getElementById('scanline-overlay').style.display =
+      el.classList.contains('on') ? 'block' : 'none';
+  }
+
+  function handleCta(btn) {
+    const input = btn.previousElementSibling;
+    if (!input.value.includes('@')) {
+      input.style.borderRight = '2px solid var(--coral)';
+      setTimeout(() => input.style.borderRight = '', 1200);
+      return;
+    }
+    btn.textContent = 'Acknowledged ✓';
+    btn.style.background = 'var(--teal-dim)';
+    btn.disabled = true;
+    input.value = '';
+    input.placeholder = 'Clearance request received.';
+  }
+
+  // Subtle scroll behavior for nav
+  const nav = document.querySelector('nav');
+  window.addEventListener('scroll', () => {
+    if (window.scrollY > 60) {
+      nav.style.borderBottomColor = 'oklch(100% 0 0 / 0.08)';
+    } else {
+      nav.style.borderBottomColor = 'oklch(100% 0 0 / 0.04)';
+    }
+  });
+</script>
+</body>
+</html>
